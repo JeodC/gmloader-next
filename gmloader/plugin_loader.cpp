@@ -4,12 +4,14 @@
 #include <vector>
 #include "platform.h"
 #include "so_util.h"
+#include "io_util.h"
 #include "libyoyo.h"
 #include "configuration.h"
 #include "gml_plugin_api.h"
 #include "plugin_loader.h"
 
 static const gml_video_backend_t *g_video_backend = nullptr;
+static struct zip *g_apk = nullptr;
 
 static void register_video_backend(const gml_video_backend_t *backend)
 {
@@ -69,6 +71,36 @@ static void Extension_Add(const char *name, routine_t func, int argc)
     extensions.push_back({ref, func});
 }
 
+static void *resolve_symbol(const char *symbol)
+{
+    return (void *)so_symbol(libyoyo, symbol);
+}
+
+static void *rehook(const char *symbol, void *dst)
+{
+    uintptr_t addr = so_symbol(libyoyo, symbol);
+    if (!addr)
+        return nullptr;
+    ReentrantHook *hook = new ReentrantHook;
+    rehook_new(libyoyo, hook, addr, (uintptr_t)dst);
+    rehook_hook(hook);
+    return hook;
+}
+
+static void rehook_lift(void *hook, int lift)
+{
+    if (lift)
+        rehook_unhook((ReentrantHook *)hook);
+    else
+        rehook_hook((ReentrantHook *)hook);
+}
+
+static void *load_apk_file(const char *name, size_t *size)
+{
+    void *bytes;
+    return zip_load_file(g_apk, name, size, &bytes, 0) ? bytes : nullptr;
+}
+
 static void populate_api(gml_plugin_api_t *api)
 {
     api->Function_Add           = Function_Add;
@@ -78,13 +110,18 @@ static void populate_api(gml_plugin_api_t *api)
     api->YYCreateString         = YYCreateString;
     api->register_video_backend = register_video_backend;
     api->Extension_Add          = Extension_Add;
+    api->resolve_symbol         = resolve_symbol;
+    api->rehook                 = rehook;
+    api->rehook_lift            = rehook_lift;
+    api->load_apk_file          = load_apk_file;
 }
 
-void load_plugins()
+void load_plugins(struct zip *apk)
 {
     if (gmloader_config.plugins.empty())
         return;
 
+    g_apk = apk;
     gml_plugin_api_t api;
     populate_api(&api);
 

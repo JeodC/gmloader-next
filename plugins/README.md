@@ -29,6 +29,10 @@ extern "C" int gml_plugin_register(const gml_plugin_api_t *api, const char *conf
 
 `Extension_Add` replaces one of the game's extension functions. YYC games need `"disable_extensions": false` for it, and their other extension functions return 0.
 
+`resolve_symbol` returns the address of a libyoyo symbol. `rehook` replaces a libyoyo function with `dst` and returns a handle. Both return null if the runner has no such symbol. `rehook_lift(handle, 1)` puts the original back so `dst` can call it, and `rehook_lift(handle, 0)` hooks it again.
+
+`load_apk_file` returns a copy of a file in the game's APK and its size, or null if the APK has no such file. The plugin frees it with `free`.
+
 ## Existing plugins
 
 - [`fmod-gamemaker/`](fmod-gamemaker) -- the `fmod-gamemaker` GML extension (snake_case flat API: `fmod_init`, `fmod_event_one_shot`, ...).

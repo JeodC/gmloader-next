@@ -200,7 +200,7 @@ int main(int argc, char *argv[])
     patch_texture(libyoyo);
     patch_lua(libyoyo);
     patch_gamedata(libyoyo, apk_path.c_str());
-    load_plugins();
+    load_plugins(apk);
 
     String *apk_path_arg = (String *)env->NewStringUTF(apk_path.c_str());
     String *save_dir_arg = (String *)env->NewStringUTF(save_dir.c_str());
