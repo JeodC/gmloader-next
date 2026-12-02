@@ -49,6 +49,7 @@ typedef struct gml_plugin_api {
     void    *(*rehook)(const char *symbol, void *dst);
     void     (*rehook_lift)(void *hook, int lift);
     void    *(*load_apk_file)(const char *name, size_t *size);
+    const char *(*apk_file_name)(size_t index);
 } gml_plugin_api_t;
 
 typedef int (*gml_plugin_register_fn)(const gml_plugin_api_t *api, const char *config_json);

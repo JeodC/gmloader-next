@@ -2,6 +2,7 @@
 #include <dlfcn.h>
 #include <string>
 #include <vector>
+#include <zip.h>
 #include "platform.h"
 #include "so_util.h"
 #include "io_util.h"
@@ -101,6 +102,11 @@ static void *load_apk_file(const char *name, size_t *size)
     return zip_load_file(g_apk, name, size, &bytes, 0) ? bytes : nullptr;
 }
 
+static const char *apk_file_name(size_t index)
+{
+    return (zip_int64_t)index < zip_get_num_entries(g_apk, 0) ? zip_get_name(g_apk, index, 0) : nullptr;
+}
+
 static void populate_api(gml_plugin_api_t *api)
 {
     api->Function_Add           = Function_Add;
@@ -114,6 +120,7 @@ static void populate_api(gml_plugin_api_t *api)
     api->rehook                 = rehook;
     api->rehook_lift            = rehook_lift;
     api->load_apk_file          = load_apk_file;
+    api->apk_file_name          = apk_file_name;
 }
 
 void load_plugins(struct zip *apk)
