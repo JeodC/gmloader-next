@@ -34,7 +34,7 @@ typedef struct RValue {
 		long long v64;
 		double val;
 		/* pointers */
-
+		void *ptr;
         Ref *str;
 	} rvalue;
 
