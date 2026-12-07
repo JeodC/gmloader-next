@@ -38,6 +38,7 @@ extern "C" int gml_plugin_register(const gml_plugin_api_t *api, const char *conf
 - [`fmod-gamemaker/`](fmod-gamemaker) -- the `fmod-gamemaker` GML extension (snake_case flat API: `fmod_init`, `fmod_event_one_shot`, ...).
 - [`fmodgms2/`](fmodgms2) -- the community `fmodgms2` extension (camelCase class-style: `studioSystem_initialize`, `eventInstance_start`, ...).
 - [`dualscreen/`](dualscreen) -- a second-screen window for games that call the functions below. Config `title` sets the window title, which ROCKNIX matches to enable the display and its touchscreen.
+- [`locket/`](locket) -- native code for YYC games, from the `.locket` image in the game's APK that locket builds out of the Windows exe. `make DEBUG=1` builds `build/debug/liblocket.so` with the `LIBLOCKET_*` debugging switches.
 
 ### dualscreen
 
